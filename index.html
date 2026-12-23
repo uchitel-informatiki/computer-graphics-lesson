@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Компьютерная графика — сайт урока</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#1a2233; --panel2:#223049; --text:#e8edf7; --muted:#9fb0cc;
+    --accent:#4fc3f7; --accent2:#ffd54f; --ok:#66bb6a; --bad:#ef5350; --line:#2c3a55;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  header{position:sticky;top:0;z-index:10;background:rgba(15,20,32,.95);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  header .logo{font-weight:700;font-size:18px;color:var(--accent)}
+  nav a{color:var(--muted);text-decoration:none;margin-right:14px;font-size:15px}
+  nav a:hover{color:var(--accent)}
+  main{max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+  section{padding-top:20px;margin-bottom:36px}
+  h1{font-size:34px;margin:10px 0 6px}
+  h2{font-size:26px;border-left:5px solid var(--accent);padding-left:12px;margin-top:0}
+  h3{color:var(--accent2);margin-bottom:6px}
+  .muted{color:var(--muted)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:13px;color:var(--accent);margin:2px 6px 2px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;font-size:15px}
+  th{background:var(--panel2)}
+  code,kbd{background:var(--panel2);border-radius:6px;padding:2px 7px;font-family:Consolas,monospace;font-size:14px}
+  .hero{background:linear-gradient(135deg,#1b2a4a 0%,#0f1420 70%);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:28px}
+  .hero p{color:var(--muted);font-size:17px;max-width:700px}
+  /* ---- pixel canvas ---- */
+  .pixwrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  #pix{border:2px solid var(--line);border-radius:8px;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+  .pixtools{display:flex;flex-direction:column;gap:10px;min-width:200px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  input[type=color]{width:60px;height:36px;border:none;border-radius:8px;background:none;cursor:pointer}
+  input[type=range]{width:100%}
+  /* ---- rgb mixer ---- */
+  .mixer{display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:center}
+  @media(max-width:600px){.mixer{grid-template-columns:1fr}}
+  .swatch{width:100%;height:130px;border-radius:14px;border:2px solid var(--line)}
+  /* ---- raster zoom ---- */
+  .zoomwrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+  .zoomwrap canvas{border:2px solid var(--line);border-radius:10px;image-rendering:pixelated}
+  /* ---- quiz ---- */
+  .q{margin:14px 0}
+  .q label{display:block;margin:6px 0;cursor:pointer;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+  .q label:hover{border-color:var(--accent)}
+  .q .correct{border-color:var(--ok)!important;background:rgba(102,187,106,.12)}
+  .q .wrong{border-color:var(--bad)!important;background:rgba(239,83,80,.12)}
+  #quizResult{font-size:18px;font-weight:700;margin-top:12px}
+  .answer{color:var(--ok);font-size:14px;display:none;margin-top:6px}
+  .task{counter-reset:none}
+  .task li{margin:8px 0}
+  footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);padding:18px;font-size:14px}
+  .plan{background:var(--panel2);border-radius:12px;padding:14px 18px}
+  details{margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">💡 Компьютерная графика</span>
+  <nav>
+    <a href="#intro">Введение</a>
+    <a href="#types">Виды графики</a>
+    <a href="#pixels">Пиксель-холст</a>
+    <a href="#color">Цвет RGB</a>
+    <a href="#zoom">Лупа</a>
+    <a href="#formats">Форматы</a>
+    <a href="#tasks">Задания</a>
+    <a href="#quiz">Тест</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="intro">
+  <h1>Компьютерная графика</h1>
+  <p>Интерактивный сайт-урок: из чего состоит изображение на экране, чем растровая графика отличается от векторной, как кодируется цвет и почему «вес» картинки зависит от формата. Работает прямо в браузере — без установки программ.</p>
+  <div>
+    <span class="badge">Информатика</span>
+    <span class="badge">7–9 класс</span>
+    <span class="badge">1 урок (45 мин)</span>
+  </div>
+</section>
+
+<section id="types">
+  <h2>Виды компьютерной графики</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>🖼 Растровая графика</h3>
+      <p>Изображение — мозаика из маленьких квадратов, <b>пикселей</b>. Каждый пиксель хранит свой цвет.</p>
+      <p><b>Плюсы:</b> реалистичные фото, плавные переходы цвета.</p>
+      <p><b>Минусы:</b> при увеличении становится «зернистой»; файл большой.</p>
+      <p><span class="muted">Примеры: фотографии, рисунки. Форматы: JPG, PNG, GIF.</span></p>
+    </div>
+    <div class="card">
+      <h3>✏️ Векторная графика</h3>
+      <p>Изображение описывается <b>математическими формулами</b>: линии, круги, кривые.</p>
+      <p><b>Плюсы:</b> масштабируется без потери качества; файл маленький.</p>
+      <p><b>Минусы:</b> плохо передаёт сложные фотографии.</p>
+      <p><span class="muted">Примеры: логотипы, иконки, шрифты. Форматы: SVG.</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="pixels">
+  <h2>Пиксель-холст: потрогайте пиксель руками</h2>
+  <p>Перед вами холст из <b>16 × 16 = 256 пикселей</b>. Кликайте по клеткам — вы «рисуете» так же, как компьютер хранит изображение: пиксель за пикселем.</p>
+  <div class="card">
+    <div class="pixwrap">
+      <canvas id="pix" width="480" height="480"></canvas>
+      <div class="pixtools">
+        <h3>Инструменты</h3>
+        <label>Цвет: <input type="color" id="pixColor" value="#4fc3f7"></label>
+        <label><input type="checkbox" id="pixErase"> Ластик</label>
+        <button id="pixClear">🗑 Очистить</button>
+        <button id="pixLogo">🎨 Рисунок-пример</button>
+        <p class="muted">Задание: нарисуйте смайлик из 8 «главных» цветов. Сколько кликов понадобилось? Столько же «команд» потребовалось бы компьютеру.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="color">
+  <h2>Цветовая модель RGB</h2>
+  <p>Экран светится, поэтому цвет получают смешиванием трёх лучей: <b style="color:#ff5252">R</b>ed (красный), <b style="color:#69f0ae">G</b>reen (зелёный), <b style="color:#4fc3f7">B</b>lue (синий). Каждый канал — число от 0 до 255. Всего цветов: 256 × 256 × 256 = <b>16 777 216</b> (то самое «True Color»).</p>
+  <div class="card">
+    <div class="mixer">
+      <div>
+        <label>Красный R: <b id="vR">255</b><input type="range" id="sR" min="0" max="255" value="255"></label>
+        <label>Зелёный G: <b id="vG">255</b><input type="range" id="sG" min="0" max="255" value="255"></label>
+        <label>Синий B: <b id="vB">255</b><input type="range" id="sB" min="0" max="255" value="255"></label>
+        <p>Код цвета: <code id="hexCode">#FFFFFF</code> &nbsp; RGB: <code id="rgbCode">255, 255, 255</code></p>
+      </div>
+      <div class="swatch" id="swatch"></div>
+    </div>
+    <details><summary>Эксперименты для класса</summary>
+      <ul class="task">
+        <li>Смешайте R и G без синего — что получилось? (жёлтый: #FFFF00)</li>
+        <li>Поставьте все ползунки на 0 и на 255 — какие два «крайних» цвета вы получите?</li>
+        <li>Подберите цвет школьной доски и запишите его hex-код.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section id="zoom">
+  <h2>Лупа: почему растровая картинка «зернит»</h2>
+  <p>Слева — круг размером 32 пикселя, растянутый без сглаживания (как его «увидит» компьютер). Справа — векторная отрисовка: формулу можно масштабировать как угодно.</p>
+  <div class="card">
+    <div class="zoomwrap">
+      <canvas id="zoomRaster" width="320" height="320"></canvas>
+      <canvas id="zoomVector" width="320" height="320"></canvas>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:10px">Растровое увеличение (слева) vs векторное (справа)</p>
+  </div>
+</section>
+
+<section id="formats">
+  <h2>Разрешение и форматы файлов</h2>
+  <div class="card">
+    <h3>Что такое разрешение</h3>
+    <p>Разрешение — это количество пикселей по ширине и высоте, например <code>1920 × 1080</code>. Объём несжатого изображения считается просто:</p>
+    <p style="font-size:18px"><b>Объём = ширина × высота × объём одного пикселя</b></p>
+    <p>Для True Color на пиксель уходит 3 байта (R, G, B по 1 байту). Тогда картинка 1920 × 1080 занимает 1920 × 1080 × 3 = <b>6 220 800 байт ≈ 5,9 МБ</b>.</p>
+  </div>
+  <div class="card">
+    <h3>Популярные форматы</h3>
+    <table>
+      <tr><th>Формат</th><th>Тип</th><th>Сжатие</th><th>Прозрачность</th><th>Где применяют</th></tr>
+      <tr><td>JPG</td><td>растровый</td><td>с потерями</td><td>нет</td><td>фотографии</td></tr>
+      <tr><td>PNG</td><td>растровый</td><td>без потерь</td><td>да</td><td>скриншоты, логотипы, интерфейсы</td></tr>
+      <tr><td>GIF</td><td>растровый</td><td>без потерь</td><td>частичная</td><td>простая анимация, 256 цветов</td></tr>
+      <tr><td>SVG</td><td>векторный</td><td>—</td><td>да</td><td>иконки, логотипы, иллюстрации</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>Практические задания</h2>
+  <div class="card">
+    <ol class="task">
+      <li>На пиксель-холсте нарисуйте пиксель-арт 8 × 8 (букву, сердце, инопланетянина). Затем опишите его «кодом»: для каждой строки запишите, какие клетки закрашены.</li>
+      <li>С помощью RGB-микшера получите 5 оттенков серого (R = G = B). Запишите их коды: от чёрного до белого.</li>
+      <li>Рассчитайте объём несжатого изображения 800 × 600 в режиме True Color. Переведите ответ в килобайты. <details><summary>Проверить решение</summary>800 × 600 × 3 = 1 440 000 байт = 1 440 000 / 1024 ≈ <b>1406 КБ ≈ 1,4 МБ</b>.</details></li>
+      <li>Откройте на компьютере любую картинку и посмотрите её свойства: разрешение, формат, размер файла. Сравните с расчётом из задания 3 — почему файл легче, чем расчёт? (ответ: сжатие)</li>
+      <li>Найдите логотип школы в векторе и растровую фотографию. Увеличьте обе в 5 раз. Что произошло с каждой?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>Мини-тест (5 вопросов)</h2>
+  <div class="card" id="quizBox">
+    <div class="q" data-correct="b">
+      <p><b>1.</b> Минимальный элемент растрового изображения — это…</p>
+      <label><input type="radio" name="q1" value="a"> вектор</label>
+      <label><input type="radio" name="q1" value="b"> пиксель</label>
+      <label><input type="radio" name="q1" value="c"> формула</label>
+      <p class="answer">✔ Пиксель — наименьшая единица растра, хранящая цвет.</p>
+    </div>
+    <div class="q" data-correct="c">
+      <p><b>2.</b> Сколько байт занимает один пиксель в режиме True Color (RGB)?</p>
+      <label><input type="radio" name="q2" value="a"> 1 байт</label>
+      <label><input type="radio" name="q2" value="b"> 2 байта</label>
+      <label><input type="radio" name="q2" value="c"> 3 байта</label>
+      <p class="answer">✔ Три канала по одному байту: R, G, B.</p>
+    </div>
+    <div class="q" data-correct="a">
+      <p><b>3.</b> Какой формат лучше выбрать для фотографии?</p>
+      <label><input type="radio" name="q3" value="a"> JPG</label>
+      <label><input type="radio" name="q3" value="b"> SVG</label>
+      <label><input type="radio" name="q3" value="c"> TXT</label>
+      <p class="answer">✔ JPG хорошо сжимает многоцветные фотографии.</p>
+    </div>
+    <div class="q" data-correct="b">
+      <p><b>4.</b> Какое смешивание используется в модели RGB?</p>
+      <label><input type="radio" name="q4" value="a"> красок (как в принтере)</label>
+      <label><input type="radio" name="q4" value="b"> световых лучей</label>
+      <label><input type="radio" name="q4" value="c"> теней</label>
+      <p class="answer">✔ RGB — аддитивная модель: лучи света складываются.</p>
+    </div>
+    <div class="q" data-correct="c">
+      <p><b>5.</b> Что произойдёт с векторным логотипом при увеличении в 100 раз?</p>
+      <label><input type="radio" name="q5" value="a"> станет зернистым</label>
+      <label><input type="radio" name="q5" value="b"> исчезнет</label>
+      <label><input type="radio" name="q5" value="c"> останется чётким</label>
+      <p class="answer">✔ Вектор описан формулами, поэтому масштабируется без потерь.</p>
+    </div>
+    <button id="checkQuiz">Проверить ответы</button>
+    <button id="resetQuiz">Сбросить</button>
+    <p id="quizResult"></p>
+  </div>
+</section>
+
+<footer>
+  Сайт-урок «Компьютерная графика» • сделан для GitHub Pages • работает без интернета после загрузки
+</footer>
+
+</main>
+
+<script>
+/* ================= PIXEL CANVAS ================= */
+const N = 16, CELL = 30;
+const pix = document.getElementById('pix'), pctx = pix.getContext('2d');
+let grid = Array.from({length:N}, () => Array(N).fill(null));
+
+function drawGrid(){
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    pctx.fillStyle = grid[y][x] || '#101726';
+    pctx.fillRect(x*CELL, y*CELL, CELL-1, CELL-1);
+  }
+}
+function paint(e){
+  const r = pix.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / (r.width / N));
+  const y = Math.floor((e.clientY - r.top) / (r.height / N));
+  if(x<0||y<0||x>=N||y>=N) return;
+  grid[y][x] = document.getElementById('pixErase').checked ? null : document.getElementById('pixColor').value;
+  drawGrid();
+}
+let drawing = false;
+pix.addEventListener('pointerdown', e => {drawing = true; paint(e);});
+pix.addEventListener('pointermove', e => {if(drawing) paint(e);});
+window.addEventListener('pointerup', () => drawing = false);
+document.getElementById('pixClear').onclick = () => {grid = Array.from({length:N},()=>Array(N).fill(null)); drawGrid();};
+document.getElementById('pixLogo').onclick = () => {
+  const heart = [
+    '..####..####..',
+    '.######.######',
+    '.############.',
+    '.############.',
+    '..##########..',
+    '...########...',
+    '....######....',
+    '.....####.....',
+    '......##......'];
+  grid = Array.from({length:N},()=>Array(N).fill(null));
+  heart.forEach((row, y) => [...row].forEach((c,x) => { if(c==='#') grid[y+3][x+1] = '#ef5350'; }));
+  drawGrid();
+};
+drawGrid();
+
+/* ================= RGB MIXER ================= */
+const sR = document.getElementById('sR'), sG = document.getElementById('sG'), sB = document.getElementById('sB');
+function updMix(){
+  const r=+sR.value, g=+sG.value, b=+sB.value;
+  document.getElementById('vR').textContent = r;
+  document.getElementById('vG').textContent = g;
+  document.getElementById('vB').textContent = b;
+  document.getElementById('swatch').style.background = `rgb(${r},${g},${b})`;
+  document.getElementById('hexCode').textContent = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  document.getElementById('rgbCode').textContent = `${r}, ${g}, ${b}`;
+}
+[sR,sG,sB].forEach(s => s.addEventListener('input', updMix));
+updMix();
+
+/* ================= ZOOM DEMO ================= */
+function drawZoom(){
+  const rc = document.getElementById('zoomRaster'), vc = document.getElementById('zoomVector');
+  // raster: 32px circle upscaled 10x, no smoothing
+  const small = document.createElement('canvas'); small.width = 32; small.height = 32;
+  const sctx = small.getContext('2d');
+  sctx.fillStyle = '#101726'; sctx.fillRect(0,0,32,32);
+  sctx.fillStyle = '#4fc3f7';
+  sctx.beginPath(); sctx.arc(16,16,13,0,Math.PI*2); sctx.fill();
+  rctx = rc.getContext('2d'); rctx.imageSmoothingEnabled = false;
+  rctx.drawImage(small, 0, 0, 320, 320);
+  // vector: smooth circle same size
+  const vctx = vc.getContext('2d');
+  vctx.fillStyle = '#101726'; vctx.fillRect(0,0,320,320);
+  vctx.fillStyle = '#4fc3f7';
+  vctx.beginPath(); vctx.arc(160,160,130,0,Math.PI*2); vctx.fill();
+}
+drawZoom();
+
+/* ================= QUIZ ================= */
+document.getElementById('checkQuiz').onclick = () => {
+  let score = 0, total = document.querySelectorAll('.q').length;
+  document.querySelectorAll('.q').forEach(q => {
+    const correct = q.dataset.correct;
+    q.querySelectorAll('label').forEach(l => {
+      const inp = l.querySelector('input');
+      l.classList.remove('correct','wrong');
+      if(inp.checked && inp.value === correct){ l.classList.add('correct'); score++; }
+      else if(inp.checked) l.classList.add('wrong');
+      else if(inp.value === correct) l.classList.add('correct');
+    });
+    q.querySelector('.answer').style.display = 'block';
+  });
+  const pct = Math.round(score/total*100);
+  const res = document.getElementById('quizResult');
+  res.textContent = `Результат: ${score} из ${total} (${pct}%). ` + (pct===100 ? 'Отлично! 🏆' : pct>=60 ? 'Хорошо! Повторите вопросы с ошибками.' : 'Перечитайте разделы и попробуйте снова.');
+};
+document.getElementById('resetQuiz').onclick = () => {
+  document.querySelectorAll('.q').forEach(q => {
+    q.querySelectorAll('input').forEach(i => i.checked = false);
+    q.querySelectorAll('label').forEach(l => l.classList.remove('correct','wrong'));
+    q.querySelector('.answer').style.display = 'none';
+  });
+  document.getElementById('quizResult').textContent = '';
+};
+</script>
+</body>
+</html>
